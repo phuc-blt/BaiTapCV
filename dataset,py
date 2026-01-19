@@ -1,0 +1,69 @@
+# load_mnist_idx.py
+import gzip
+import numpy as np
+import struct
+
+def load_mnist_images(filename):
+    """
+    Đọc file images từ định dạng idx3-ubyte
+    """
+    with gzip.open(filename, 'rb') as f:
+        # Đọc magic number và metadata
+        magic, num_images, rows, cols = struct.unpack('>IIII', f.read(16))
+        
+        print(f"Magic number: {magic}")
+        print(f"Số ảnh: {num_images}")
+        print(f"Kích thước: {rows}x{cols}")
+        
+        # Đọc dữ liệu ảnh
+        buf = f.read(rows * cols * num_images)
+        images = np.frombuffer(buf, dtype=np.uint8)
+        images = images.reshape(num_images, rows, cols)
+        
+        return images
+
+def load_mnist_labels(filename):
+    """
+    Đọc file labels từ định dạng idx1-ubyte
+    """
+    with gzip.open(filename, 'rb') as f:
+        # Đọc magic number và số lượng labels
+        magic, num_labels = struct.unpack('>II', f.read(8))
+        
+        print(f"Magic number: {magic}")
+        print(f"Số labels: {num_labels}")
+        
+        # Đọc dữ liệu labels
+        buf = f.read(num_labels)
+        labels = np.frombuffer(buf, dtype=np.uint8)
+        
+        return labels
+
+# Load dữ liệu
+print("Đang load training data...")
+X_train = load_mnist_images('train-images-idx3-ubyte.gz')
+y_train = load_mnist_labels('train-labels-idx1-ubyte.gz')
+
+print("\nĐang load test data...")
+X_test = load_mnist_images('t10k-images-idx3-ubyte.gz')
+y_test = load_mnist_labels('t10k-labels-idx1-ubyte.gz')
+
+print(f"\n{'='*50}")
+print(f"Kích thước X_train: {X_train.shape}")
+print(f"Kích thước y_train: {y_train.shape}")
+print(f"Kích thước X_test: {X_test.shape}")
+print(f"Kích thước y_test: {y_test.shape}")
+print(f"{'='*50}")
+
+# Kiểm tra dữ liệu
+import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(2, 5, figsize=(12, 6))
+for i, ax in enumerate(axes.flat):
+    ax.imshow(X_train[i], cmap='gray')
+    ax.set_title(f'Label: {y_train[i]}')
+    ax.axis('off')
+
+plt.tight_layout()
+plt.savefig('mnist_samples.png')
+print("\n✓ Đã lưu ảnh mẫu vào mnist_samples.png")

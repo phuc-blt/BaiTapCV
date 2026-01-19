@@ -1,0 +1,28 @@
+import matplotlib.pyplot as plt
+import cv2
+import numpy as np
+im = cv2.imread('12.jpg')
+imgs = cv2.cvtColor(im, cv2.COLOR_BGR2RGB)
+img = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
+kernel = np.ones((7,7), np.uint8)
+dilated = cv2.dilate(img, kernel, iterations=1)
+eroded = cv2.erode(img, kernel, iterations=1)
+gradient = cv2.morphologyEx(img, cv2.MORPH_GRADIENT, kernel)
+plt.figure(figsize=(20,12))
+
+plt.subplot(2,3,1)
+plt.title('Color Image')
+plt.imshow(imgs, cmap='gray')
+plt.subplot(2,3,2)
+plt.title('Gray Image')
+plt.imshow(img, cmap='gray')
+plt.subplot(2,3,3)
+plt.title('Dilated Image')
+plt.imshow(dilated, cmap='gray')
+plt.subplot(2,3,4)  
+plt.title('Eroded Image')
+plt.imshow(eroded, cmap='gray')
+plt.subplot(2,3,5)
+plt.title('Gradient Image')
+plt.imshow(gradient, cmap='gray')
+plt.show()
